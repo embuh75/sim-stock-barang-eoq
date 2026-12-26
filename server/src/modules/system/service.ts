@@ -13,7 +13,7 @@ export const status = () => {
   };
 };
 
-export const staticFile = async ( params: { prefix: string; fileName: string }, set: any ) => {
+export const getFile = async ( params: { prefix: string; fileName: string }, set: any ) => {
   set.headers["cache-control"] = "private, max-age=3600";
   return serveFile(params.prefix, params.fileName);
 };

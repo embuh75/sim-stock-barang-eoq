@@ -1,50 +1,38 @@
-import { APIError } from "better-auth";
-import { auth } from "../../plugins/auth";
+import { auth } from "../../config/betterauth";
 import { uploadsFile, deleteFile } from "../../utils/file-handling";
+import response, { ErrorCode } from "../../utils/response";
 
-export const signInEmail = async (body: any) => {
-  try {
-    const data = await auth.api.signInEmail({
-      body: {
-        email: body.email,
-        password: body.password,
-        rememberMe: body.rememberMe ? body.rememberMe : undefined,
-      },
-      asResponse: true,
-    });
+export const signIn = async (body: any) => {
+  const isEmail = "email" in body && body.email;
 
-    return data;
-  } catch (err) {
-    throw err;
-  }
+  const res = isEmail
+    ? await auth.api.signInEmail({
+        body: {
+          email: body.email,
+          password: body.password,
+          rememberMe: body.rememberMe ? body.rememberMe : undefined,
+        },
+        asResponse: true,
+      })
+    : await auth.api.signInUsername({
+        body: {
+          username: body.username,
+          password: body.password,
+          rememberMe: body.rememberMe ? body.rememberMe : undefined,
+        },
+        asResponse: true,
+      });
+
+  return res;
 };
 
-export const signInUsername = async (body: any) => {
-  try {
-    const data = await auth.api.signInUsername({
-      body: {
-        username: body.username,
-        password: body.password,
-        rememberMe: body.rememberMe ? body.rememberMe : undefined,
-      },
-      asResponse: true,
-    });
-
-    return data;
-  } catch (err) {
-    throw err;
-  }
-};
-
-export const updateUser = async (body: any, headers: any) => {
-  const getUser = await auth.api.getSession({ headers });
-  const oldFileName = getUser?.user.image;
+export const updateUser = async (body: any, headers: any, user: any) => {
+  const oldAvatar = user.avatar;
   let newFileName: string | undefined;
 
   try {
-    if (body.image) {
-      newFileName = (await uploadsFile("avatar", "avatar", body.image))
-        .fileName;
+    if (body.email && body.email !== user.email) {
+      await auth.api.changeEmail({ body: { newEmail: body.email }, headers });
     }
 
     if (body.password && body.currentPassword) {
@@ -58,47 +46,39 @@ export const updateUser = async (body: any, headers: any) => {
       });
     }
 
-    if (body.email && body.email !== getUser?.user.email) {
-      await auth.api.changeEmail({ body: { newEmail: body.email }, headers });
+    if (body.image) {
+      newFileName = (await uploadsFile("avatar", "avatar", body.image))
+        .fileName;
     }
 
     await auth.api.updateUser({
       body: {
         name: body.name,
         username: body.username,
-        image: newFileName,
+        avatar: newFileName,
       },
       headers,
     });
-  } catch (err) {
+  } catch (err: any) {
     if (newFileName) await deleteFile("avatar", newFileName);
 
-    throw err;
+    return response.error(ErrorCode.INTERNAL_SERVER_ERROR, err.message || "Gagal memperbarui data user");
   }
+  if (newFileName && oldAvatar) await deleteFile("avatar", oldAvatar);
 
-  if (newFileName) await deleteFile("avatar", oldFileName);
-
-  return { success: true, message: "Data user berhasil diperbarui" };
+  return response.success({ id: user.id }, "Data user berhasil diperbarui", 200);
 };
 
-export const getMe = async (headers: any) => {
-  try {
-    const data = await auth.api.getSession({ headers });
-
-    return data;
-  } catch (err) {
-    throw err;
-  }
+export const getMe = async (user: any) => {
+  return response.success(user, "user berhasil didapatkan!.", 200);
 };
 
 export const signOut = async (headers: any) => {
   try {
-    await auth.api.signOut({
-      headers,
-    });
-  } catch (err) {
-    throw err;
+    await auth.api.signOut({ headers });
+    return response.success(null, "Logout berhasil", 200);
+  } 
+  catch (err: any) {
+    return response.error(ErrorCode.UNAUTHORIZED, "Gagal logout");
   }
-
-  return { success: true, message: "Logout Berhasil!." };
 };

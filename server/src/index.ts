@@ -1,8 +1,11 @@
 import { Elysia } from "elysia";
-import { api } from "./modules";
-import { kors } from "./plugins/cors";
-import { openApi } from "./plugins/openapi";
+import { kors } from "./config/cors";
+import { openApi } from "./config/openapi";
 import logger from "./utils/logger";
+
+// ROUTES
+import { sistem } from "./modules/system";
+import { authRoute } from "./modules/auth";
 
 const elysia = new Elysia({ prefix: "/api/v1" });
 const PORT = process.env.PORT || 3000;
@@ -11,8 +14,9 @@ const PORT = process.env.PORT || 3000;
 elysia.use(kors);
 elysia.use(openApi);
 
-// Route List
-elysia.use(api);
+// ROUTES
+elysia.use(authRoute);
+elysia.use(sistem);
 
 const startServer = async () => {
   elysia.listen(PORT, () => {

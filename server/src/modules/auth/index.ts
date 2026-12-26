@@ -1,86 +1,35 @@
 import { Elysia, t } from "elysia";
-import { myValidator } from "../../utils/validator";
-import { signInEmail, signInUsername, getMe, updateUser, signOut } from "./service";
+import { signInModel, meModel, updateUserModel, signOutModel } from "./model";
+import { auth, authGuard } from "../../config/betterauth";
+import { signIn, getMe, updateUser, signOut } from "./service";
 
-export const authRoute = new Elysia({ prefix: "/auth" });
+export const authRoute = new Elysia({ prefix: "/auth" })
+  .mount(auth.handler)
+  .macro(authGuard);
 
-// SignIn Email
-authRoute.post("/signinemail", ({ body }) => signInEmail(body), {
-  body: t.Object({
-    email: myValidator.email,
-    password: myValidator.password,
-    rememberMe: t.Optional(myValidator.rememberMe),
-  }),
-  detail: {
-    tags: ["Autentikasi"],
-    summary: "Sign-In (Email)",
-    description: "Endpoint untuk Sign-In dengan Email & Password.",
-  },
+authRoute.post("/signin", ({ body }) => signIn(body), {
+  body: signInModel.body,
+  detail: signInModel.detail,
 });
 
-// SignIn Username
-authRoute.post("/signinusername", ({ body }) => signInUsername(body), {
-  body: t.Object({
-    username: myValidator.username,
-    password: myValidator.password,
-    rememberMe: t.Optional(myValidator.rememberMe),
-  }),
-  detail: {
-    tags: ["Autentikasi"],
-    summary: "Sign-In (username)",
-    description: "Endpoint untuk Sign-In dengan Username & Password.",
-  },
-});
-
-// Update User
 authRoute.patch(
   "/updateuser",
-  ({ body, headers }) => updateUser(body, headers),
+  ({ body, headers, user }) => updateUser(body, headers, user),
   {
-    headers: t.Object({
-      cookie: myValidator.cookie,
-    }),
-    body: t.Object({
-      name: t.Optional(myValidator.name),
-      email: t.Optional(myValidator.email),
-      username: t.Optional(myValidator.username),
-      password: t.Optional(myValidator.password),
-      currentPassword: t.Optional(myValidator.currentPassword),
-      logoutAll: t.Optional(myValidator.logoutAll),
-      image: t.Optional(myValidator.image),
-    }),
-    detail: {
-      tags: ["Autentikasi"],
-      summary: "Update User",
-      description:
-        "Endpoint untuk memperbarui data user berdasarkan user yang login.",
-      security: [{ bearerAuth: [] }],
-    },
+    auth: true,
+    headers: updateUserModel.headers,
+    body: updateUserModel.body,
+    detail: updateUserModel.detail,
   },
 );
 
-// Session Check
-authRoute.get("/me", ({ headers }) => getMe(headers), {
-  headers: t.Object({
-    cookie: myValidator.cookie,
-  }),
-  detail: {
-    tags: ["Autentikasi"],
-    summary: "Check Session",
-    description: "Endpoint untuk mengecek sesi user yang sedang aktif.",
-    security: [{ bearerAuth: [] }],
-  },
+authRoute.get("/me", ({ user }) => getMe(user), {
+  auth: true,
+  headers: meModel.headers,
+  detail: meModel.detail,
 });
 
-// SignOut
 authRoute.post("/signout", ({ headers }) => signOut(headers), {
-  headers: t.Object({
-    cookie: myValidator.cookie,
-  }),
-  detail: {
-    tags: ["Autentikasi"],
-    summary: "Sign-Out",
-    description: "Endpoint untuk Logout user yang sedang aktif.",
-    security: [{ bearerAuth: [] }],
-  },
+  headers: signOutModel.headers,
+  detail: signOutModel.detail,
 });

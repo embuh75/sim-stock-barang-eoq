@@ -20,6 +20,7 @@ test/cloudflare
 .audit
 .unsound
 ARCHITECTURE.md
+.agents
 
 # MY
 .env

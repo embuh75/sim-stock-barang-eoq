@@ -2,6 +2,7 @@ import { file } from "elysia";
 import { join } from "node:path";
 import logger from "./logger";
 import { randomInt } from "node:crypto";
+import { response, ErrorCode } from "./response";
 
 // Upload File
 const date = (): string =>
@@ -22,10 +23,7 @@ const nameGenerate = (prefix: string, file: any) => {
 };
 
 const fileNotFound = () =>
-  new Response(
-    JSON.stringify({ success: false, message: "File tidak ditemukan" }),
-    { status: 404, headers: { "content-type": "application/json" } },
-  );
+  response.error(ErrorCode.NOT_FOUND, "File tidak ditemukan");
 
 export const uploadsFile = async ( folder: string, prefix: string, file: any, ) => {
   const filename = nameGenerate(prefix, file);
