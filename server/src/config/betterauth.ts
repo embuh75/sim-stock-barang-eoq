@@ -1,10 +1,12 @@
 import { betterAuth } from "better-auth";
 import { username, admin } from "better-auth/plugins";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import { database } from "./mongoose";
+import { client } from "./mongoose";
+
+const db = client.db(`${process.env.MONGODB_DB_NAME}`);
 
 export const auth = betterAuth({
-  database: mongodbAdapter(database),
+  database: mongodbAdapter(db),
   emailAndPassword: { enabled: true },
   user: {
     additionalFields: {
