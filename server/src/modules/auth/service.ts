@@ -1,6 +1,5 @@
 import { auth } from "../../config/betterauth";
 import { uploadsFile, deleteFile } from "../../utils/file-handling";
-import response, { ErrorCode } from "../../utils/response";
 
 export const signIn = async (body: any) => {
   const isEmail = "email" in body && body.email;
@@ -47,8 +46,7 @@ export const updateUser = async (body: any, headers: any, user: any) => {
     }
 
     if (body.image) {
-      newFileName = (await uploadsFile("avatar", "avatar", body.image))
-        .fileName;
+      newFileName = (await uploadsFile("avatar", "avatar", body.image)).fileName;
     }
 
     await auth.api.updateUser({
@@ -59,26 +57,20 @@ export const updateUser = async (body: any, headers: any, user: any) => {
       },
       headers,
     });
-  } catch (err: any) {
+  } 
+  catch (err: any) {
     if (newFileName) await deleteFile("avatar", newFileName);
 
-    return response.error(ErrorCode.INTERNAL_SERVER_ERROR, err.message || "Gagal memperbarui data user");
+    return false;
   }
+
   if (newFileName && oldAvatar) await deleteFile("avatar", oldAvatar);
 
-  return response.success({ id: user.id }, "Data user berhasil diperbarui", 200);
-};
-
-export const getMe = async (user: any) => {
-  return response.success(user, "user berhasil didapatkan!.", 200);
+  return true;
 };
 
 export const signOut = async (headers: any) => {
-  try {
-    await auth.api.signOut({ headers });
-    return response.success(null, "Logout berhasil", 200);
-  } 
-  catch (err: any) {
-    return response.error(ErrorCode.UNAUTHORIZED, "Gagal logout");
-  }
+  const res = await auth.api.signOut({ headers });
+
+  return res.success;
 };

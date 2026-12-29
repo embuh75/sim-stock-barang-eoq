@@ -1,12 +1,12 @@
+import { notFound } from "../../utils/app-error";
 import { CategoryModel, type Category } from "../../collections";
 import { assertId, escapeRegex, paginate, type PageQuery } from "../../utils/eoq/query";
-import { notFound } from "../../utils/app-error";
 
 type CategoryType = Omit<Category, "createdAt" | "updatedAt" | "isActive">;
 
 
 
-export async function createCategory(body: CategoryType) {
+export const createCategory = async (body: CategoryType) => {
   const data = (await CategoryModel.create(body)).toObject();
 
   return data;
@@ -31,13 +31,13 @@ export const listCategory = async (query: PageQuery & { search?: string; isActiv
 
 export const getCategory = async (id: string) => { 
   assertId(id);
-  const doc = await CategoryModel.findById(id).lean();
+  const doc = await CategoryModel.find({id, isActive: true}).lean();
   if (!doc) throw notFound("Kategori");
 
   return doc;
 }
 
-export const updateCategory = async (id: string, body: Partial<Body>) => {
+export const updateCategory = async (id: string, body: Partial<CategoryType>) => {
   assertId(id);
   const doc = await CategoryModel.findById(id);
   if (!doc) throw notFound("Kategori");

@@ -47,4 +47,4 @@ eoqCalculationSchema.index({ product: 1, createdAt: -1 });
 eoqCalculationSchema.index({ createdAt: -1 });
 
 export type EoqCalculation = InferSchemaType<typeof eoqCalculationSchema>;
-export const EoqCalculationModel = model("EoqCalculation", eoqCalculationSchema);
+export const EoqCalculationModel = model("EOQ_Calculation", eoqCalculationSchema);

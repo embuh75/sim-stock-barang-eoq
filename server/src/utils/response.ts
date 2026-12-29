@@ -5,6 +5,8 @@
  * Ensures consistent response format across all endpoints.
  */
 
+import {status} from "elysia"
+
 export enum ErrorCode {
   VALIDATION_ERROR = "VALIDATION_ERROR",
   NOT_FOUND = "NOT_FOUND",
@@ -47,10 +49,7 @@ interface ErrorResponse {
 /**
  * Map error code to HTTP status and Indonesian message
  */
-function getErrorConfig(
-  code: ErrorCode,
-  customMessage?: string
-): { status: number; message: string } {
+const getErrorConfig = (code: ErrorCode, customMessage?: string): { status: number; message: string } => {
   const messages: Record<ErrorCode, string> = {
     [ErrorCode.VALIDATION_ERROR]: "Data yang dikirimkan tidak valid",
     [ErrorCode.NOT_FOUND]: "Data tidak ditemukan",
@@ -85,11 +84,7 @@ function getErrorConfig(
  * @param message Optional success message (default: "Berhasil")
  * @param statusCode HTTP status code (default: 200)
  */
-export function success<T>(
-  data: T,
-  message: string = "Berhasil",
-  statusCode: number = 200
-): Response {
+const success = <T>(data: T, message: string = "Berhasil", statusCode: number = 200): Response => {
   const payload: SuccessResponse<T> = {
     success: true,
     message,
@@ -109,12 +104,7 @@ export function success<T>(
  * @param message Optional success message (default: "Data ditemukan")
  * @param statusCode HTTP status code (default: 200)
  */
-export function list<T>(
-  data: T[],
-  pagination: ResponseMetaPagination,
-  message: string = "Data ditemukan",
-  statusCode: number = 200
-): Response {
+function list<T>(data: T[], pagination: ResponseMetaPagination, message: string = "Data ditemukan", statusCode: number = 200): Response {
   const payload: ListResponse<T> = {
     success: true,
     message,
@@ -136,11 +126,7 @@ export function list<T>(
  * @param customMessage Optional custom error message (uses default if not provided)
  * @param details Optional error details (validation errors, nested info, etc.)
  */
-export function error(
-  code: ErrorCode,
-  customMessage?: string,
-  details?: string | Record<string, any>
-): Response {
+const error = (code: ErrorCode, customMessage?: string, details?: string | Record<string, any>): Response => {
   const { status, message } = getErrorConfig(code, customMessage);
 
   const payload: ErrorResponse = {
@@ -158,10 +144,4 @@ export function error(
   });
 }
 
-export const response = {
-  success,
-  list,
-  error,
-};
-
-export default response;
+export const response = { success, list, error };

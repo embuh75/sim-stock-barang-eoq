@@ -72,7 +72,7 @@ const stockMovementSchema = new Schema(
     // Koreksi: buat transaksi pembalik, histori lama tidak dihapus
     reversalOf: {
       type: Schema.Types.ObjectId,
-      ref: "StockMovement",
+      ref: "Stock_Movement",
       immutable: true,
     },
     reversedAt: { type: Date, default: null }, // diisi pada transaksi yang dibatalkan
@@ -98,4 +98,4 @@ stockMovementSchema.index({ occurredAt: -1 });
 stockMovementSchema.index({ reversalOf: 1 }, { unique: true, partialFilterExpression: { reversalOf: { $exists: true } } }); // Satu transaksi hanya bisa dibatalkan sekali
 
 export type StockMovement = InferSchemaType<typeof stockMovementSchema>;
-export const StockMovementModel = model("StockMovement", stockMovementSchema);
+export const StockMovementModel = model("Stock_Movement", stockMovementSchema);
