@@ -1,6 +1,6 @@
 import { ErrorCode } from "../../utils/response";
 import { AppError, notFound } from "../../utils/app-error";
-import { assertId, escapeRegex, paginate, type PageQuery } from "../../utils/eoq/query";
+import { assertId, escapeRegex, paginate, type PageQuery } from "../../utils/query";
 import { CategoryModel, ProductModel, SupplierModel, type HoldingCostType } from "../../collections";
 
 interface ProductType {
@@ -66,8 +66,8 @@ export const listProducts = async (query: ProductQuery) => {
     ...(search && { $or: [{ name: search }, { sku: search }] }),
   };
   const direction = query.order === "desc" ? -1 : 1;
-  const { skip, meta } = paginate(await ProductModel.countDocuments(filter), query);
 
+  const { skip, meta } = paginate(await ProductModel.countDocuments(filter), query);
   const data = await ProductModel
     .find(filter)
     .sort({ [query.sortBy ?? "name"]: direction, _id: 1 })
@@ -76,6 +76,8 @@ export const listProducts = async (query: ProductQuery) => {
     .populate("category", "name")
     .populate("supplier", "name")
     .lean();
+
+  if(!data) throw notFound("Barang");
 
   return { data, meta };
 }
@@ -89,7 +91,7 @@ export const getProduct = async (id: string) => {
     .populate("supplier", "name")
     .lean();
 
-  if (!product) throw notFound("Barang");
+  if (!product || !product.isActive) throw notFound("Barang");
 
   return product;
 }
@@ -99,7 +101,7 @@ export const updateProduct = async (id: string, body: Partial<ProductType>) => {
   await assertReferences(body);
 
   const product = await ProductModel.findById(id);
-  if (!product) throw notFound("Barang");
+  if (!product || !product.isActive) throw notFound("Barang");
 
   product.set(pick(body));
   // save() menjalankan validasi silang; currentStock tidak ikut ditulis ulang
@@ -112,18 +114,16 @@ export const deactivateProduct = async (id: string) => {
   assertId(id);
 
   const product = await ProductModel.findById(id).lean();
-  if (!product) throw notFound("Barang");
+  if (!product || !product.isActive) throw notFound("Barang");
   if (product.currentStock > 0) {
     throw new AppError(ErrorCode.CONFLICT, "Barang masih punya stok, tidak bisa dinonaktifkan");
   }
 
-  const deactive = await ProductModel
-  .findOneAndUpdate(
+  const deactive = await ProductModel.findOneAndUpdate(
     { _id: id, currentStock: 0 },
     { isActive: false },
     { returnDocument: "after" },
-  )
-  .lean();
+  ).lean();
 
   if (!deactive) throw new AppError(ErrorCode.CONFLICT, "Stok berubah, silakan coba lagi");
 

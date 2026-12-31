@@ -1,9 +1,9 @@
 import { Types } from "mongoose";
 import { ErrorCode } from "../../utils/response";
 import { calculateEoq } from "../../utils/eoq/calculate";
-import { endOfDay, startOfDay } from "../../utils/eoq/date";
+import { endOfDay, startOfDay } from "../../utils/date";
 import { AppError, notFound } from "../../utils/app-error";
-import { assertId, paginate, type PageQuery } from "../../utils/eoq/query";
+import { assertId, paginate, type PageQuery } from "../../utils/query";
 import { EoqCalculationModel, ProductModel, StockMovementModel } from "../../collections";
 
 interface EoqRequestType {

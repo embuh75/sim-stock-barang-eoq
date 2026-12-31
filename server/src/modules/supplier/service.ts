@@ -1,8 +1,8 @@
 import { notFound } from "../../utils/app-error";
 import { SupplierModel, type Supplier } from "../../collections";
-import { assertId, escapeRegex, paginate, type PageQuery } from "../../utils/eoq/query";
+import { assertId, escapeRegex, paginate, type PageQuery } from "../../utils/query";
 
-type SupplierType= Omit<Supplier, "createdAt" | "updatedAt" | "isActive">;
+type SupplierType = Omit<Supplier, "createdAt" | "updatedAt" | "isActive">;
 
 
 
@@ -20,6 +20,8 @@ export const listSupplier = async (query: PageQuery & { search?: string; isActiv
   const { skip, meta } = paginate(await SupplierModel.countDocuments(filter), query);
   const data = await SupplierModel.find(filter).sort({ name: 1, _id: 1 }).skip(skip).limit(meta.limit).lean();
 
+  if(!data) throw notFound("Pemasok");
+
   return { data, meta };
 }
 
@@ -27,7 +29,7 @@ export const getSupplier = async (id: string) => {
   assertId(id);
 
   const doc = await SupplierModel.findById(id).lean();
-  if (!doc) throw notFound("Pemasok");
+  if (!doc || !doc.isActive) throw notFound("Pemasok");
 
   return doc;
 }
@@ -36,7 +38,7 @@ export const updateSupplier = async (id: string, body: Partial<SupplierType>) =>
   assertId(id);
 
   const doc = await SupplierModel.findById(id);
-  if (!doc) throw notFound("Pemasok");
+  if (!doc || !doc.isActive) throw notFound("Pemasok");
 
   doc.set(body);
   return (await doc.save()).toObject();
@@ -47,7 +49,7 @@ export const deactivateSupplier = async (id: string) => {
   assertId(id);
 
   const doc = await SupplierModel.findByIdAndUpdate(id, { isActive: false }, { returnDocument: "after" }).lean();
-  if (!doc) throw notFound("Pemasok");
+  if (!doc || !doc.isActive) throw notFound("Pemasok");
   
   return doc;
 }

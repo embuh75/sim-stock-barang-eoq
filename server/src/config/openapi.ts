@@ -16,7 +16,9 @@ export const openApi = openapi({
     tags: [
       { name: "Sistem", description: "Endpoint seputar sistem" },
       { name: "Autentikasi", description: "Endpoint autentikasi untuk mengatur session dan user" },
-      { name: "Category", description: "Endpoint category untuk manajemen category" },
+      { name: "Category", description: "Endpoint category untuk manajemen kategori" },
+      { name: "Product", description: "Endpoint product untuk manajemen barang" },
+      { name: "Supplier", description: "Endpoint supplier untuk manajemen pemasok" },
     ],
     components: {
       securitySchemes: {

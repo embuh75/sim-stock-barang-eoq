@@ -1,8 +1,8 @@
-import { dateRange } from "../../utils/eoq/date";
+import { dateRange } from "../../utils/date";
 import { ErrorCode } from "../../utils/response";
 import mongoose, { type ClientSession } from "mongoose";
 import { AppError, notFound } from "../../utils/app-error";
-import { assertId, paginate, type PageQuery } from "../../utils/eoq/query";
+import { assertId, paginate, type PageQuery } from "../../utils/query";
 import { ProductModel, StockMovementModel, SupplierModel, type MovementType, type OutReason } from "../../collections";
 
 interface BaseType {

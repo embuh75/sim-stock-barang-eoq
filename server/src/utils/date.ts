@@ -1,5 +1,5 @@
-import { AppError } from "../app-error";
-import { response, ErrorCode } from "../response";
+import { AppError } from "./app-error";
+import { response, ErrorCode } from "./response";
 
 // Input "YYYY-MM-DD" dibaca sebagai tanggal WIB
 function parse(date: string, time: string) {

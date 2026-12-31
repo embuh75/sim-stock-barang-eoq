@@ -1,4 +1,4 @@
-import { startOfDay } from "../../utils/eoq/date";
+import { startOfDay } from "../../utils/date";
 import { serveFile } from "../../utils/file-handling";
 import { ProductModel, StockMovementModel, type MovementType } from "../../collections";
 

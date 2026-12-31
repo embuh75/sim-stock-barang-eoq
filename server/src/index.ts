@@ -7,6 +7,8 @@ import logger from "./utils/logger";
 import { sistem } from "./modules/system";
 import { authRoute } from "./modules/auth";
 import { categoryRoute } from "./modules/category";
+import { productRoute } from "./modules/product";
+import { supplierRoute } from "./modules/supplier";
 
 const elysia = new Elysia({ prefix: "/api/v1" });
 const PORT = process.env.PORT || 3000;
@@ -19,6 +21,8 @@ elysia.use(openApi);
 elysia.use(authRoute);
 elysia.use(sistem);
 elysia.use(categoryRoute);
+elysia.use(productRoute);
+elysia.use(supplierRoute);
 
 const startServer = async () => {
   elysia.listen(PORT, () => {

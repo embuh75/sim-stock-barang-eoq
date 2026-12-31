@@ -1,6 +1,6 @@
 import { isValidObjectId } from "mongoose";
-import { AppError } from "../app-error";
-import { ErrorCode } from "../response";
+import { AppError } from "./app-error";
+import { ErrorCode } from "./response";
 
 export interface PageQuery {
   page?: number;
