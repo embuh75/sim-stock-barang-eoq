@@ -1,5 +1,6 @@
 import { Schema, model, type InferSchemaType } from "mongoose";
 import { HOLDING_COST_TYPES, isInteger } from "../shared";
+import { required } from "zod/mini";
 
 // H per tahun: nominal (Rp/unit/tahun) atau persen dari harga per unit
 const holdingCostSchema = new Schema(
@@ -23,7 +24,7 @@ const productSchema = new Schema(
     name: { type: String, required: true, trim: true, maxlength: 150 },
     description: { type: String, trim: true, maxlength: 1000 },
     category: { type: Schema.Types.ObjectId, ref: "Category", required: true },
-    supplier: { type: Schema.Types.ObjectId, ref: "Supplier", default: null },
+    supplier: { type: Schema.Types.ObjectId, ref: "Supplier", required: false },
     unit: { type: String, required: true, trim: true, maxlength: 20 }, // pcs, box, dll.
     unitPrice: { type: Number, min: 0, default: null }, // harga beli per unit
 
