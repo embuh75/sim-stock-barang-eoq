@@ -14,11 +14,13 @@ export const openApi = openapi({
       description: "REST API untuk pengelolaan barang masuk, barang keluar, stok, dan perhitungan Economic Order Quantity (EOQ).",
     },
     tags: [
-      { name: "Sistem", description: "Endpoint seputar sistem" },
-      { name: "Autentikasi", description: "Endpoint autentikasi untuk mengatur session dan user" },
-      { name: "Category", description: "Endpoint category untuk manajemen kategori" },
-      { name: "Product", description: "Endpoint product untuk manajemen barang" },
-      { name: "Supplier", description: "Endpoint supplier untuk manajemen pemasok" },
+      { name: "Sistem", description: "Endpoint untuk fitur2" },
+      { name: "Autentikasi", description: "Endpoint untuk login, logout, cek session, dan memperbarui data user" },
+      { name: "Category", description: "Endpoint untuk mengelola data kategori barang" },
+      { name: "Product", description: "Endpoint untuk mengelola data barang beserta parameter biaya untuk perhitungan EOQ" },
+      { name: "Supplier", description: "Endpoint untuk mengelola data pemasok" },
+      { name: "Stock", description: "Endpoint untuk mencatat barang masuk, barang keluar, dan melihat riwayat pergerakan stok" },
+      { name: "EOQ", description: "Endpoint untuk menghitung Economic Order Quantity (EOQ) dan melihat hasil perhitungannya" },
     ],
     components: {
       securitySchemes: {

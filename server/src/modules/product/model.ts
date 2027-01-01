@@ -1,5 +1,7 @@
 import { t } from "elysia";
 
+const objectId = "^[0-9a-fA-F]{24}$";
+
 const holdingCost = t.Object(
   {
     type: t.UnionEnum(["nominal", "percent"], {
@@ -42,15 +44,17 @@ const body = t.Object(
     }),
     category: t.String({
       minLength: 1,
+      pattern: objectId,
       description: "ID kategori (ObjectId)",
       examples: ["665f1a2b3c4d5e6f7a8b9c01"],
-      error: "category: wajib diisi.",
+      error: "category: wajib diisi dengan ID kategori yang valid..",
     }),
     supplier: t.Optional(
       t.String({
+        pattern: objectId,
         description: "ID pemasok (ObjectId), opsional",
         examples: ["665f1a2b3c4d5e6f7a8b9c02"],
-        error: "supplier: harus berupa teks.",
+        error: "supplier: diisi dengan ID pemasok yang valid..",
       }),
     ),
     unit: t.String({
@@ -94,14 +98,16 @@ export const productModel = {
     ),
     category: t.Optional(
       t.String({
+        pattern: objectId,
         description: "Filter berdasarkan ID kategori",
-        error: "category: harus berupa teks.",
+        error: "category: diisi dengan ID kategori yang valid.",
       }),
     ),
     supplier: t.Optional(
       t.String({
+        pattern: objectId,
         description: "Filter berdasarkan ID pemasok",
-        error: "supplier: harus berupa teks.",
+        error: "supplier: diisi dengan ID pemasok yang valid..",
       }),
     ),
     isActive: t.Optional(

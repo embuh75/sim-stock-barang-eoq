@@ -1,5 +1,6 @@
 import { Schema, model, type InferSchemaType } from "mongoose";
 import { isInteger } from "../shared";
+import "./User";
 
 export const MOVEMENT_TYPES = ["IN", "OUT"] as const;
 export const OUT_REASONS = ["DEMAND", "DAMAGED", "LOST"] as const;

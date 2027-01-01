@@ -1,8 +1,11 @@
 import { t } from "elysia";
 
+const tags = ["Sistem"];
+const security = [{ bearerAuth: [] }];
+
 export const statusModel = {
   detail: {
-    tags: ["Sistem"],
+    tags,
     summary: "Status API",
     description: "Endpoint untuk cek status",
   },
@@ -21,9 +24,18 @@ export const getFileModel = {
     }),
   }),
   detail: {
-    tags: ["Sistem"],
+    tags,
+    security,
     summary: "Ambil File",
     description: "Endpoint untuk ambil file (wajib login)",
-    security: [{ bearerAuth: [] }],
+  },
+};
+
+export const reportModel = {
+  detail: {
+    tags,
+    security,
+    summary: "Laporan EOQ",
+    description: "Mengambil data laporan EOQ (wajib login)",
   },
 };

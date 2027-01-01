@@ -2,25 +2,12 @@ import { startOfDay } from "../../utils/date";
 import { serveFile } from "../../utils/file-handling";
 import { ProductModel, StockMovementModel, type MovementType } from "../../collections";
 
-export const status = () => {
-  return {
-    info: {
-      title: "API Sistem Informasi Stok Barang (EOQ)",
-      version: "v1.0.0",
-      description:
-        "REST API untuk pengelolaan barang masuk, barang keluar, stok, dan perhitungan Economic Order Quantity (EOQ).",
-    },
-    status: "online",
-    date: new Date().toISOString(),
-  };
-};
-
 export const getFile = async ( params: { prefix: string; fileName: string }, set: any ) => {
   set.headers["cache-control"] = "private, max-age=3600";
   return serveFile(params.prefix, params.fileName);
 };
 
-export const getDashboard = async () => {
+export const getReport = async () => {
   const month = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date()).slice(0, 7);
 
   const [totalProducts, outOfStock, value, monthly, recentMovements] = await Promise.all([

@@ -4,12 +4,9 @@ import { response, ErrorCode } from "./response";
 // Input "YYYY-MM-DD" dibaca sebagai tanggal WIB
 function parse(date: string, time: string) {
   const value = new Date(`${date}T${time}+07:00`);
-  const valid =
-    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-    !Number.isNaN(value.getTime()) &&
-    // tolak tanggal seperti 2026-02-30
-    new Date(value.getTime() + 7 * 3_600_000).toISOString().startsWith(date);
-
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(value.getTime()) && new Date(value.getTime() + 7 * 3_600_000).toISOString().startsWith(date);
+  
+  // tolak tanggal seperti 2026-02-30
   if (!valid) throw new AppError(ErrorCode.BAD_REQUEST, `Tanggal tidak valid: ${date}`);
   return value;
 }

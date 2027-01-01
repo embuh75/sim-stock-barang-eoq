@@ -9,6 +9,8 @@ import { authRoute } from "./modules/auth";
 import { categoryRoute } from "./modules/category";
 import { productRoute } from "./modules/product";
 import { supplierRoute } from "./modules/supplier";
+import { stockRoute } from "./modules/stock";
+import { eoqRoute } from "./modules/eoq";
 
 const elysia = new Elysia({ prefix: "/api/v1" });
 const PORT = process.env.PORT || 3000;
@@ -23,6 +25,8 @@ elysia.use(sistem);
 elysia.use(categoryRoute);
 elysia.use(productRoute);
 elysia.use(supplierRoute);
+elysia.use(stockRoute);
+elysia.use(eoqRoute);
 
 const startServer = async () => {
   elysia.listen(PORT, () => {

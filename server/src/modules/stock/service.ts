@@ -37,8 +37,7 @@ const assertbody = ({ product, quantity, occurredAt }: BaseType) => {
 
 // Ubah stok secara atomik. Filter $gte mencegah stok negatif saat transaksi bersamaan.
 const changeStock = async (productId: string, delta: number, session: ClientSession, { requireActive = true } = {}) => {
-  const product = await ProductModel
-  .findOneAndUpdate(
+  const product = await ProductModel.findOneAndUpdate(
     {
       _id: productId,
       ...(requireActive && { isActive: true }),
@@ -46,13 +45,10 @@ const changeStock = async (productId: string, delta: number, session: ClientSess
     },
     { $inc: { currentStock: delta } },
     { returnDocument: "after", session },
-  )
-  .lean();
+  ).lean();
 
   if (!product) {
-    const exists = await ProductModel
-    .exists({_id: productId, ...(requireActive && { isActive: true })})
-    .session(session);
+    const exists = await ProductModel.exists({_id: productId, ...(requireActive && { isActive: true })}).session(session);
     
     if (!exists) throw notFound("Barang aktif");
     throw new AppError(ErrorCode.UNPROCESSABLE_ENTITY, "Stok tidak mencukupi");
@@ -64,7 +60,8 @@ const changeStock = async (productId: string, delta: number, session: ClientSess
 const record = async (type: MovementType, body: BaseType & { supplier?: string | null; reason?: OutReason }, userId: string) => {
   assertbody(body);
 
-  const transaction =  mongoose.connection.transaction(async (session) => {
+  const session = await mongoose.startSession();
+  const transaction =  await session.withTransaction(async (session) => {
     const delta = type === "IN" ? body.quantity : -body.quantity;
     const stock = await changeStock(body.product, delta, session);
     const movement = new StockMovementModel({
@@ -120,13 +117,11 @@ export const reverseMovement = async (id: string, note: string, userId: string) 
   if (!note?.trim()) throw new AppError(ErrorCode.VALIDATION_ERROR, "Alasan koreksi wajib diisi");
 
   const transaction = mongoose.connection.transaction(async (session) => {
-    const original = await StockMovementModel
-    .findOneAndUpdate(
+    const original = await StockMovementModel.findOneAndUpdate(
       { _id: id, reversedAt: null, reversalOf: null },
       { reversedAt: new Date() },
       { returnDocument: "after", session },
-    )
-    .lean();
+    ).lean();
     
     if (!original) {
       throw new AppError(ErrorCode.CONFLICT, "Transaksi tidak ditemukan atau tidak bisa dikoreksi");
