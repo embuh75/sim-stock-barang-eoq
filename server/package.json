@@ -3,7 +3,8 @@
     "dev": "bun --watch src/index.ts",
     "build": "bun build src/index.ts --target bun --outdir ./dist",
     "start": "NODE_ENV=production bun dist/index.js",
-    "test": "bun test"
+    "test": "bun test",
+    "test-race": "bun src/utils/eoq/race_test.ts"
   },
   "dependencies": {
     "@elysia/cors": "^1.4.3",

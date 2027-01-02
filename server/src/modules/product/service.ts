@@ -1,5 +1,6 @@
 import { ErrorCode } from "../../utils/response";
 import { AppError, notFound } from "../../utils/app-error";
+import { updateFile, uploadsFile } from "../../utils/file-handling";
 import { assertId, escapeRegex, paginate, type PageQuery } from "../../utils/query";
 import { CategoryModel, ProductModel, SupplierModel, type HoldingCostType } from "../../collections";
 
@@ -30,8 +31,8 @@ const FIELDS = [
   "unit", "unitPrice", "orderingCost", "holdingCost",
 ] as const;
 
-const pick = (input: Partial<ProductType>) => 
-  Object.fromEntries(FIELDS.filter((key) => input[key] !== undefined).map((key) => [key, input[key]]));
+/* const pick = (input: Partial<ProductType>) => 
+  Object.fromEntries(FIELDS.filter((key) => input[key] !== undefined).map((key) => [key, input[key]])); */
 
 const assertReferences = async ({ category, supplier }: Partial<ProductType>) => {
   if (category) {
@@ -47,11 +48,15 @@ const assertReferences = async ({ category, supplier }: Partial<ProductType>) =>
 
 
 
-export const createProduct = async (body: ProductType) => {
-  await assertReferences(body);
+export const createProduct = async (body: ProductType & { image?: File | string }) => {
+  const { image, ...data } = body;
+  await assertReferences(data);
 
-  const data = (await ProductModel.create(pick(body))).toObject();
-  return data;
+  const fileName = (await uploadsFile("product", "prodyct", image)).fileName;
+  const dataWithImage = { ...data, image: fileName };
+
+  const result = (await ProductModel.create(dataWithImage)).toObject();
+  return result;
 }
 
 export const listProducts = async (query: ProductQuery) => {
@@ -96,18 +101,26 @@ export const getProduct = async (id: string) => {
   return product;
 }
 
-export const updateProduct = async (id: string, body: Partial<ProductType>) => {
-  assertId(id);
-  await assertReferences(body);
+export const updateProduct = async (id: string, body: Partial<ProductType> & { image?: File }) => {
+  const { image, ...data } = body;
 
+  assertId(id);
+  await assertReferences(data);
+
+  let fileName;
   const product = await ProductModel.findById(id);
   if (!product || !product.isActive) throw notFound("Barang");
 
-  product.set(pick(body));
+  if (image) {
+    fileName = product.image ? await updateFile(image, "product", product.image) : (await uploadsFile("product", "product", image)).fileName;
+  }
+
+  const dataWithImage = { ...data, image: fileName };
+  product.set(dataWithImage);
+
   // save() menjalankan validasi silang; currentStock tidak ikut ditulis ulang
-  const data = (await product.save()).toObject();
-  
-  return data;
+  const result = (await product.save()).toObject();
+  return result;
 }
 
 export const deactivateProduct = async (id: string) => {

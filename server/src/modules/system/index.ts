@@ -1,29 +1,33 @@
 import { Elysia, t } from "elysia";
 import { getFile, getReport } from "./service";
-import { statusModel, getFileModel, reportModel } from "./model";
-import { auth, authGuard } from "../../config/betterauth";
 import { response } from "../../utils/response";
+import { auth, authGuard } from "../../config/betterauth";
+import { statusModel, getFileModel, reportModel } from "./model";
 
-export const sistem = new Elysia().mount(auth.handler).macro(authGuard);
+export const sistemRoute = new Elysia().mount(auth.handler).macro(authGuard);
 
-sistem.get("/file/:prefix/:fileName", ({ params, set }) => {
-    try {
-      const result = getFile(params, set);
+sistemRoute.get("/file", ({ query }) => {
+    const result = getFile(query.prefix, query.fileName);
 
-      return result;
-    }
-    catch (error: any) {
-      return response.error(error.code, "terjadi kesalahan.", error.message);
-    }
+    return result;
   },
   {
     auth: true,
-    params: getFileModel.params,
+    query: getFileModel.query,
     detail: getFileModel.detail,
   },
 );
 
-sistem.get("/status", () => {
+sistemRoute.get("/report",
+  async ({}) => {
+    const result = await getReport();
+    
+    return response.success(result, "berhasil mengambil laporan eoq.", 200);
+  },
+  { auth: true, detail: reportModel.detail },
+);
+
+sistemRoute.get("/", () => {
     return {
       info: {
         title: "API Sistem Informasi Stok Barang (EOQ)",
@@ -36,17 +40,4 @@ sistem.get("/status", () => {
     };
   },
   { detail: statusModel.detail },
-);
-
-sistem.get("/report", async ({}) => {
-    try {
-      const result = await getReport();
-
-      return response.success(result, "berhasil mengambil laporan eoq.", 200);
-    }
-    catch (error: any) {
-      return response.error(error.code, "terjadi kesalahan.", error.message);
-    }
-  },
-  { detail: reportModel.detail },
 );

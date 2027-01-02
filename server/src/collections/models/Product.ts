@@ -42,6 +42,7 @@ const productSchema = new Schema(
     holdingCost: { type: holdingCostSchema, default: null }, // H
 
     isActive: { type: Boolean, default: true },
+    image: { type: String, default: null }
   },
   { timestamps: true, versionKey: false },
 );

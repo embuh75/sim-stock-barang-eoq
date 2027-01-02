@@ -80,6 +80,14 @@ const body = t.Object(
       }),
     ),
     holdingCost: t.Optional(holdingCost),
+    image: t.Optional(
+      t.File({
+        type: "image/*",
+        maxSize: "1m",
+        description: "Gambar barang (opsional), maksimal 1 MB",
+        error: "image: harus berupa gambar dengan ukuran maksimal 1 MB.",
+      }),
+    ),
   },
   { description: "Data barang" },
 );
@@ -114,7 +122,7 @@ export const productModel = {
       t.BooleanString({
         description: "Filter berdasarkan status aktif",
         error: "isActive: hanya menerima true atau false.",
-        default: true
+        default: true,
       }),
     ),
     sortBy: t.Optional(
@@ -157,7 +165,6 @@ export const productModel = {
     }),
   }),
 };
-
 
 const tags = ["Product"];
 const security = [{ bearerAuth: [] }];

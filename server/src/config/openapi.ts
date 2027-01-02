@@ -2,11 +2,9 @@ import { openapi } from "@elysia/openapi";
 import { z } from "zod";
 
 export const openApi = openapi({
-  enabled: process.env.NODE_ENV !== "Production",
-  mapJsonSchema: {
-    zod: (schema: z.ZodType) =>
-      z.toJSONSchema(schema, { unrepresentable: "any", io: "input" }),
-  },
+  enabled: true,
+  path: "/docs",
+  mapJsonSchema: { zod: (schema: z.ZodType) => z.toJSONSchema(schema, { unrepresentable: "any", io: "input" }) },
   documentation: {
     info: {
       title: "REST API Sistem Informasi Stok Barang (EOQ)",

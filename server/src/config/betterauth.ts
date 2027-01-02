@@ -7,7 +7,7 @@ const db = client.db(`${process.env.MONGODB_DB_NAME}`);
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
-  emailAndPassword: { enabled: true },
+  emailAndPassword: { enabled: true, disableSignUp: true },
   user: {
     additionalFields: {
       avatar: {
@@ -23,7 +23,7 @@ export const auth = betterAuth({
 export const authGuard = {
   auth: {
     async resolve({ request, status }: any) {
-      const session = await auth.api.getSession({ headers: request.headers });
+      const session = await auth.api.getSession({ headers: request.headers, query: { disableCookieCache: true } });
       if (!session)
         return status(401, {
           success: false,

@@ -1,72 +1,67 @@
 import { auth } from "../../config/betterauth";
-import { uploadsFile, deleteFile } from "../../utils/file-handling";
+import { updateFile } from "../../utils/file-handling";
+import { AppError } from "../../utils/app-error";
 
 export const signIn = async (body: any) => {
   const isEmail = "email" in body && body.email;
 
-  const res = isEmail
+  return isEmail
     ? await auth.api.signInEmail({
         body: {
           email: body.email,
           password: body.password,
-          rememberMe: body.rememberMe ? body.rememberMe : undefined,
+          rememberMe: body.rememberMe,
         },
-        asResponse: true,
+        returnHeaders: true,
       })
     : await auth.api.signInUsername({
         body: {
           username: body.username,
           password: body.password,
-          rememberMe: body.rememberMe ? body.rememberMe : undefined,
+          rememberMe: body.rememberMe,
         },
-        asResponse: true,
+        returnHeaders: true,
       });
-
-  return res;
 };
 
 export const updateUser = async (body: any, headers: any, user: any) => {
-  const oldAvatar = user.avatar;
-  let newFileName: string | undefined;
+  const { name, username, email, password, currentPassword, image, logoutAll } = body;
 
   try {
-    if (body.email && body.email !== user.email) {
-      await auth.api.changeEmail({ body: { newEmail: body.email }, headers });
+    if (email && email !== user.email) {
+      await auth.api.changeEmail({ body: { newEmail: email }, headers });
     }
 
-    if (body.password && body.currentPassword) {
+    if (password && currentPassword) {
       await auth.api.changePassword({
         body: {
-          newPassword: body.password,
-          currentPassword: body.currentPassword,
-          revokeOtherSessions: body.logoutAll ?? false,
+          newPassword: password,
+          currentPassword: currentPassword,
+          revokeOtherSessions: logoutAll ?? false,
         },
         headers,
       });
     }
 
-    if (body.image) {
-      newFileName = (await uploadsFile("avatar", "avatar", body.image)).fileName;
+    if (image) {
+      const avatar = await updateFile(image, "avatar", user.avatar);
+
+      await auth.api.updateUser({
+        body: { name, username, avatar },
+        headers,
+      });
     }
 
     await auth.api.updateUser({
-      body: {
-        name: body.name,
-        username: body.username,
-        avatar: newFileName,
-      },
+      body: { name, username },
       headers,
     });
+
+    return user;
   } 
   catch (err: any) {
-    if (newFileName) await deleteFile("avatar", newFileName);
-
-    return false;
+    throw new AppError(err.code, "terjadi kesalahan saat memperbarui pengguna.");
   }
-
-  if (newFileName && oldAvatar) await deleteFile("avatar", oldAvatar);
-
-  return true;
 };
 
 export const signOut = async (headers: any) => {

@@ -2,9 +2,8 @@ import { startOfDay } from "../../utils/date";
 import { serveFile } from "../../utils/file-handling";
 import { ProductModel, StockMovementModel, type MovementType } from "../../collections";
 
-export const getFile = async ( params: { prefix: string; fileName: string }, set: any ) => {
-  set.headers["cache-control"] = "private, max-age=3600";
-  return serveFile(params.prefix, params.fileName);
+export const getFile = async ( prefix: string, fileName: string) => {
+  return serveFile(prefix, fileName);
 };
 
 export const getReport = async () => {

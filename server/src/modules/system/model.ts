@@ -12,15 +12,17 @@ export const statusModel = {
 };
 
 export const getFileModel = {
-  params: t.Object({
-    prefix: t.String({
-      minLength: 1,
-      maxLength: 20,
-      error: "prefix harus minimal 1 karakter maksimal 20 karakter",
+  query: t.Object({
+    prefix: t.UnionEnum(["avatar", "product"], {
+      description: "Kategori file",
+      examples: ["avatar"],
+      error: "prefix: hanya menerima 'avatar' atau 'product'.",
     }),
     fileName: t.String({
-      maxLength: 100,
-      error: "maksimal nama file 100 karakter",
+      maxLength: 50,
+      description: "Nama file beserta ekstensinya",
+      examples: ["avatar_485040485_20261225.gif"],
+      error: "fileName: format tidak valid, maksimal 50 karakter.",
     }),
   }),
   detail: {

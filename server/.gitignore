@@ -21,8 +21,8 @@ test/cloudflare
 .unsound
 ARCHITECTURE.md
 .agents
-
-# MY
-.env
-public/avatar/*
 logs
+
+# PROJECT ASSET & ENV
+.env
+public/*
